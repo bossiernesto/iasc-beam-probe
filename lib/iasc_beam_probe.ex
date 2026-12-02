@@ -8,6 +8,7 @@ defmodule IascBeamProbe do
     children = [
       EventForwarder,
       ProcessTracer,
+      NodeTracer,
       NodeMetrics
     ]
 

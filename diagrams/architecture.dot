@@ -38,12 +38,14 @@ digraph architecture {
     application [label="IascBeamProbe\nOTP Application", fillcolor="#dceaf7"];
     supervisor [label="Static Supervisor\n:one_for_one", fillcolor="#dceaf7"];
     tracer [label="ProcessTracer\n:procs trace events"];
+    node_tracer [label="NodeTracer\nnode-up/down events"];
     metrics [label="NodeMetrics\nperiodic VM samples"];
     forwarder [label="EventForwarder\nbounded retry queue", fillcolor="#e8f3e8", color="#507d56"];
 
     application -> supervisor;
     supervisor -> forwarder;
     supervisor -> tracer;
+    supervisor -> node_tracer;
     supervisor -> metrics;
   }
 }

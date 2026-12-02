@@ -4,10 +4,12 @@ For the architecture, event formats, and integration guide, see
 [ARCHITECTURE.adoc](ARCHITECTURE.adoc).
 
 `IascBeamProbe` is a small OTP application intended to run inside each BEAM
-instance being observed. Its supervisor starts three workers:
+instance being observed. Its supervisor starts four workers:
 
 - `ProcessTracer` captures BEAM process lifecycle events, normalizes them, and
   forwards them without knowing the observer's location.
+- `NodeTracer` monitors node connections and forwards node-up and node-down
+  events through the same event forwarder.
 - `EventForwarder` sends events to the configured collector process. When the
   collector is unavailable, it retries and keeps a bounded in-memory FIFO queue.
   When that queue is full, new events are dropped and a warning is logged.

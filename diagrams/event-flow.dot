@@ -29,8 +29,10 @@ digraph event_flow {
   ];
 
   be_vm [label="BEAM process events\n:spawn, :exit, links, names"];
+  node_monitor [label="Node connection monitor\n:nodeup, :nodedown"];
   timer [label="Timer\n1 second"];
   tracer [label="ProcessTracer\nnormalize"];
+  node_tracer [label="NodeTracer\nnormalize"];
   metrics [label="NodeMetrics\nsample VM"];
   forwarder [label="EventForwarder", fillcolor="#e8f3e8", color="#507d56"];
   collector [label="Registered collector\n{:beam_probe_event, event_map}", fillcolor="#fff4dd", color="#987948"];
@@ -38,8 +40,10 @@ digraph event_flow {
   dropped [label="Drop newest event\nand log warning", fillcolor="#fdeaea", color="#a85151"];
 
   be_vm -> tracer [label="native trace messages"];
+  node_monitor -> node_tracer [label="node notifications"];
   timer -> metrics;
   tracer -> forwarder [label="normalized process event"];
+  node_tracer -> forwarder [label="normalized node event"];
   metrics -> forwarder [label=":node_metrics"];
   forwarder -> collector [label="collector available"];
   forwarder -> queue [label="collector unavailable"];

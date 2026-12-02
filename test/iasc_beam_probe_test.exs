@@ -4,6 +4,7 @@ defmodule IascBeamProbeTest do
 
   test "starts its workers under the application supervisor" do
     assert Process.whereis(ProcessTracer)
+    assert Process.whereis(NodeTracer)
     assert Process.whereis(EventForwarder)
     assert Process.whereis(NodeMetrics)
 
@@ -12,7 +13,9 @@ defmodule IascBeamProbeTest do
       |> Supervisor.which_children()
       |> Enum.map(&elem(&1, 0))
 
-    assert Enum.sort(child_ids) == Enum.sort([EventForwarder, ProcessTracer, NodeMetrics])
+    assert Enum.sort(child_ids) ==
+             Enum.sort([EventForwarder, ProcessTracer, NodeTracer, NodeMetrics])
+
     refute :sys.get_state(ProcessTracer).debug
   end
 
