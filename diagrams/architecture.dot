@@ -1,0 +1,49 @@
+digraph architecture {
+  graph [
+    bgcolor="white",
+    fontname="DejaVu Sans",
+    fontsize=18,
+    label="BEAM Probe architecture",
+    labelloc=t,
+    nodesep=0.55,
+    pad=0.3,
+    rankdir=LR,
+    ranksep=0.85,
+    splines=polyline
+  ];
+
+  node [
+    color="#31506f",
+    fillcolor="#edf4fb",
+    fontname="DejaVu Sans",
+    fontsize=12,
+    shape=box,
+    style="rounded,filled"
+  ];
+
+  edge [
+    color="#52708d",
+    fontname="DejaVu Sans",
+    fontsize=10,
+    arrowsize=0.8
+  ];
+
+  subgraph cluster_probe {
+    label="Observed BEAM instance";
+    color="#9ab4cc";
+    fontname="DejaVu Sans";
+    fontsize=13;
+    style="rounded";
+
+    application [label="IascBeamProbe\nOTP Application", fillcolor="#dceaf7"];
+    supervisor [label="Static Supervisor\n:one_for_one", fillcolor="#dceaf7"];
+    tracer [label="ProcessTracer\n:procs trace events"];
+    metrics [label="NodeMetrics\nperiodic VM samples"];
+    forwarder [label="EventForwarder\nbounded retry queue", fillcolor="#e8f3e8", color="#507d56"];
+
+    application -> supervisor;
+    supervisor -> forwarder;
+    supervisor -> tracer;
+    supervisor -> metrics;
+  }
+}

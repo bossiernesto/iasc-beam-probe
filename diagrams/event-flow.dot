@@ -1,0 +1,48 @@
+digraph event_flow {
+  graph [
+    bgcolor="white",
+    fontname="DejaVu Sans",
+    fontsize=18,
+    label="Event and metrics flow",
+    labelloc=t,
+    nodesep=0.55,
+    pad=0.3,
+    rankdir=LR,
+    ranksep=0.8,
+    splines=polyline
+  ];
+
+  node [
+    color="#31506f",
+    fillcolor="#edf4fb",
+    fontname="DejaVu Sans",
+    fontsize=12,
+    shape=box,
+    style="rounded,filled"
+  ];
+
+  edge [
+    color="#52708d",
+    fontname="DejaVu Sans",
+    fontsize=10,
+    arrowsize=0.8
+  ];
+
+  be_vm [label="BEAM process events\n:spawn, :exit, links, names"];
+  timer [label="Timer\n1 second"];
+  tracer [label="ProcessTracer\nnormalize"];
+  metrics [label="NodeMetrics\nsample VM"];
+  forwarder [label="EventForwarder", fillcolor="#e8f3e8", color="#507d56"];
+  collector [label="Registered collector\n{:beam_probe_event, event_map}", fillcolor="#fff4dd", color="#987948"];
+  queue [label="Bounded FIFO\nin memory", shape=cylinder, fillcolor="#f5f0ff", color="#8066a3"];
+  dropped [label="Drop newest event\nand log warning", fillcolor="#fdeaea", color="#a85151"];
+
+  be_vm -> tracer [label="native trace messages"];
+  timer -> metrics;
+  tracer -> forwarder [label="normalized process event"];
+  metrics -> forwarder [label=":node_metrics"];
+  forwarder -> collector [label="collector available"];
+  forwarder -> queue [label="collector unavailable"];
+  queue -> forwarder [label="retry and flush", constraint=false];
+  queue -> dropped [label="queue is full", color="#a85151"];
+}

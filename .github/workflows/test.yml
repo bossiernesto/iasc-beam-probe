@@ -1,0 +1,50 @@
+name: Tests and coverage
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Erlang and Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: "27.3.4.18"
+          elixir-version: "1.20.4"
+
+      - name: Fetch dependencies
+        run: mix deps.get
+
+      - name: Run tests with coverage
+        run: |
+          set -o pipefail
+          mix test --cover | tee coverage-output.txt
+
+      - name: Add coverage table to run summary
+        if: always()
+        run: |
+          echo "## Test coverage" >> "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
+          if grep -Fq '| Percentage | Module' coverage-output.txt; then
+            sed -n '/^| Percentage | Module/,/^$/p' coverage-output.txt >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Coverage results were not generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload HTML coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: cover/
+          if-no-files-found: warn
+          retention-days: 14
